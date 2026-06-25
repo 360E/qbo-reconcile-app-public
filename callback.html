@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuickBooks Authorization Callback</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="page">
+      <h1>QuickBooks Authorization Callback</h1>
+      <p>
+        This page is used by authorized staff to finish the private QuickBooks
+        Online connection for Reconcile App.
+      </p>
+      <section id="result" class="callback-box" aria-live="polite">
+        Reading authorization response...
+      </section>
+    </main>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var code = params.get("code");
+        var realmId = params.get("realmId");
+        var state = params.get("state");
+        var error = params.get("error");
+        var target = document.getElementById("result");
+
+        if (error) {
+          target.innerHTML =
+            "<h2>Authorization was not completed</h2>" +
+            "<p>Error: <code></code></p>";
+          target.querySelector("code").textContent = error;
+          return;
+        }
+
+        if (!code || !realmId || !state) {
+          target.innerHTML =
+            "<h2>Missing authorization data</h2>" +
+            "<p>The callback URL did not include code, realmId, and state.</p>";
+          return;
+        }
+
+        var command =
+          'node .\\qbo-auth.mjs exchange-url "' + window.location.href + '"';
+        target.innerHTML =
+          "<h2>Authorization received</h2>" +
+          "<p>Copy the command below into the local QBO API poster folder.</p>" +
+          "<pre><code></code></pre>" +
+          "<p>After the command succeeds, close this tab.</p>";
+        target.querySelector("code").textContent = command;
+      })();
+    </script>
+  </body>
+</html>
+
